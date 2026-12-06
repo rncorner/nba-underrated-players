@@ -8,6 +8,6 @@ playerone = players.find_players_by_full_name(name)
 print(playerone[0]['id'])
 season = '2025-26'
 player_id = playerone[0]['id']
-result = PlayerGameLog(player_id = player_id, season = season)
+result = PlayerGameLog(player_id = player_id, season = season, timeout=60)
 games = result.player_game_log.get_data_frame()
 print(games.head())

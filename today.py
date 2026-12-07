@@ -23,40 +23,41 @@ def hit_rate(gamelog, query, line):
     numofgm = overunder.sum()
     rate = (numofgm/total) * 100
     print(f"{numofgm} of {total} at or over {line} → Hit rate is {rate:.1f}%")
+    
+if __name__ == "__main__":
+    season = '2026-27'
 
-season = '2026-27'
+    board = scoreboard.ScoreBoard()
+    games = board.games.get_dict()
+    matchups = []
+    for game in games:
+        away = game['awayTeam']['teamTricode']
+        home = game['homeTeam']['teamTricode']
+        matchups.append(questionary.Choice(title=f"{away} @ {home}", value=game))
+    picked = questionary.select("Which game?", choices=matchups).ask()
+    away_id = picked['awayTeam']['teamId']
+    home_id = picked['homeTeam']['teamId']
 
-board = scoreboard.ScoreBoard()
-games = board.games.get_dict()
-matchups = []
-for game in games:
-    away = game['awayTeam']['teamTricode']
-    home = game['homeTeam']['teamTricode']
-    matchups.append(questionary.Choice(title=f"{away} @ {home}", value=game))
-picked = questionary.select("Which game?", choices=matchups).ask()
-away_id = picked['awayTeam']['teamId']
-home_id = picked['homeTeam']['teamId']
+    teams = []
+    teams.append(questionary.Choice(title=picked['awayTeam']['teamTricode'], value = away_id))
+    teams.append(questionary.Choice(title=picked['homeTeam']['teamTricode'], value = home_id))
 
-teams = []
-teams.append(questionary.Choice(title=picked['awayTeam']['teamTricode'], value = away_id))
-teams.append(questionary.Choice(title=picked['homeTeam']['teamTricode'], value = home_id))
+    team_id = questionary.select("Which team?", choices=teams).ask()
 
-team_id = questionary.select("Which team?", choices=teams).ask()
+    roster_result = CommonTeamRoster(team_id = team_id, season = season, timeout=60)
+    roster = roster_result.common_team_roster.get_data_frame()
+    players = []
+    for index, row in roster.iterrows():
+        players.append(questionary.Choice(title=row['PLAYER'], value=row['PLAYER_ID']))
+    player_id = questionary.select("Which player?", choices=players).ask()
 
-roster_result = CommonTeamRoster(team_id = team_id, season = season, timeout=60)
-roster = roster_result.common_team_roster.get_data_frame()
-players = []
-for index, row in roster.iterrows():
-    players.append(questionary.Choice(title=row['PLAYER'], value=row['PLAYER_ID']))
-player_id = questionary.select("Which player?", choices=players).ask()
+    gamelog = get_game(player_id, season)
 
-gamelog = get_game(player_id, season)
-
-stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV"]
-query = questionary.select('Which stat?', choices=stats).ask()
-print("\n--- ALL GAMES ---")
-recent = gamelog[['GAME_DATE','MATCHUP',query]]
-print(recent)
-show_averages(gamelog, query)
-line = float(input(f"Line for {query}: "))
-hit_rate(gamelog, query, line)
+    stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV"]
+    query = questionary.select('Which stat?', choices=stats).ask()
+    print("\n--- ALL GAMES ---")
+    recent = gamelog[['GAME_DATE','MATCHUP',query]]
+    print(recent)
+    show_averages(gamelog, query)
+    line = float(input(f"Line for {query}: "))
+    hit_rate(gamelog, query, line)

@@ -75,3 +75,18 @@ if __name__ == "__main__":
     hit_rate(home_games, query, line)
     print("\n--- AWAY ---")
     hit_rate(away_games, query, line)
+
+    if team_id == away_id:
+        opp = picked['homeTeam']['teamTricode']
+    else:
+        opp = picked['awayTeam']['teamTricode']
+    vs_opp = gamelog[gamelog['MATCHUP'].str.contains(opp)]
+    print(f"\n--- VS {opp} ---")
+    if len(vs_opp) == 0:
+        print(f"No games vs {opp} yet this season")
+    else:
+        hit_rate(vs_opp, query, line)
+
+    print("\n--- LAST 10 ---")
+    last10 = gamelog.head(10)
+    hit_rate(last10, query, line)

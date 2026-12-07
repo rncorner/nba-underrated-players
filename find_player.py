@@ -2,7 +2,7 @@ from nba_api.stats.static import players
 import questionary
 from today import get_game, show_averages, hit_rate
 
-stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV", "PR", "PRA", "PA", "RA"]
+stats = ["PTS", "REB", "AST", "PRA", "FG3M", "STL", "BLK", "TOV", "PR", "PA", "RA"]
 
 name = input("Which player would you like to find? ")
 playerone = players.find_players_by_full_name(name)

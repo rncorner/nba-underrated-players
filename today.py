@@ -58,7 +58,7 @@ if __name__ == "__main__":
 
     gamelog = get_game(player_id, season)
 
-    stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV", "PR", "PRA", "PA", "RA"]
+    stats = ["PTS", "REB", "AST", "PRA", "FG3M", "STL", "BLK", "TOV", "PR", "PA", "RA"]
     query = questionary.select('Which stat?', choices=stats).ask()
     print("\n--- ALL GAMES ---")
     recent = gamelog[['GAME_DATE','MATCHUP',query]]
@@ -66,3 +66,12 @@ if __name__ == "__main__":
     show_averages(gamelog, query)
     line = float(input(f"Line for {query}: "))
     hit_rate(gamelog, query, line)
+    is_away = gamelog['MATCHUP'].str.contains('@') 
+    is_home = gamelog['MATCHUP'].str.contains('vs') 
+    away_games = gamelog[is_away]
+    home_games = gamelog[is_home]
+
+    print("\n--- HOME ---")
+    hit_rate(home_games, query, line)
+    print("\n--- AWAY ---")
+    hit_rate(away_games, query, line)

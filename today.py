@@ -6,6 +6,11 @@ import questionary
 def get_game(player_id, season):
     result = PlayerGameLog(player_id = player_id, season = season, timeout=60)
     gamelog = result.player_game_log.get_data_frame()
+    gamelog['PR'] = gamelog['PTS'] + gamelog['REB']
+    gamelog['PRA'] = gamelog['PTS'] + gamelog['REB'] + gamelog['AST']
+    gamelog['PA'] = gamelog['PTS'] + gamelog['AST']
+    gamelog['RA'] = gamelog['REB'] + gamelog['AST']
+  
     return gamelog
 
 def show_averages(gamelog, query):
@@ -23,7 +28,7 @@ def hit_rate(gamelog, query, line):
     numofgm = overunder.sum()
     rate = (numofgm/total) * 100
     print(f"{numofgm} of {total} at or over {line} → Hit rate is {rate:.1f}%")
-    
+
 if __name__ == "__main__":
     season = '2026-27'
 
@@ -53,7 +58,7 @@ if __name__ == "__main__":
 
     gamelog = get_game(player_id, season)
 
-    stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV"]
+    stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV", "PR", "PRA", "PA", "RA"]
     query = questionary.select('Which stat?', choices=stats).ask()
     print("\n--- ALL GAMES ---")
     recent = gamelog[['GAME_DATE','MATCHUP',query]]

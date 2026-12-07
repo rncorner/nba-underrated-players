@@ -1,7 +1,7 @@
 from nba_api.stats.static import players
-from nba_api.stats.endpoints import PlayerGameLog
 import pandas as pd
 import questionary
+from today import get_game
 
 stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV"]
 allplayers = players.get_players()
@@ -13,8 +13,7 @@ print(playerone[0]['id'])
 
 season = '2026-27'
 player_id = playerone[0]['id']
-result = PlayerGameLog(player_id = player_id, season = season, timeout=60)
-games = result.player_game_log.get_data_frame()
+games = get_game(player_id, season)
 print(games.head())
 recent = games[['GAME_DATE','MATCHUP','PTS']]
 print(recent)

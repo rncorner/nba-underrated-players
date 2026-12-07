@@ -26,3 +26,8 @@ season = '2026-27'
 roster_result = CommonTeamRoster(team_id = team_id, season = season, timeout=60)
 roster = roster_result.common_team_roster.get_data_frame()
 print(roster[['PLAYER','PLAYER_ID']])
+players = []
+for index, row in roster.iterrows():
+    players.append(questionary.Choice(title=row['PLAYER'], value=row['PLAYER_ID']))
+player_id = questionary.select("Which player?", choices=players).ask()
+print(player_id)

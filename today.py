@@ -2,6 +2,7 @@ from nba_api.live.nba.endpoints import scoreboard
 from nba_api.stats.endpoints import PlayerGameLog
 from nba_api.stats.endpoints import CommonTeamRoster
 import questionary
+import pandas as pd
 
 def get_game(player_id, season):
     result = PlayerGameLog(player_id = player_id, season = season, timeout=60)
@@ -28,6 +29,13 @@ def hit_rate(gamelog, query, line):
     numofgm = overunder.sum()
     rate = (numofgm/total) * 100
     print(f"{numofgm} of {total} at or over {line} → Hit rate is {rate:.1f}%")
+
+def lines_table(gamelog, query, line): 
+    rows = []
+    for l in [line - 2, line - 1, line, line + 1, line + 2]:
+        rate = (gamelog[query] >= l).mean() * 100
+        rows.append({'LINE': l, 'HIT %': round(rate, 1)})
+    return(pd.DataFrame(rows))
 
 if __name__ == "__main__":
     season = '2026-27'
@@ -90,3 +98,6 @@ if __name__ == "__main__":
     print("\n--- LAST 10 ---")
     last10 = gamelog.head(10)
     hit_rate(last10, query, line)
+
+    print("\n--- LINE COMPARISON ---")
+    print(lines_table(gamelog, query, line))

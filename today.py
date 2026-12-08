@@ -23,11 +23,15 @@ def show_averages(gamelog, query):
         accgames = len(subset)
         print(f"Last {accgames} games {query}: {avgstats:.2f}")
 
-def hit_rate(gamelog, query, line):
+def calc_hit_rate(gamelog, query, line):
     overunder = gamelog[query] >= line
     total = len(gamelog)
     numofgm = overunder.sum()
     rate = (numofgm/total) * 100
+    return numofgm, total, rate
+
+def hit_rate(gamelog, query, line):
+    numofgm, total, rate = calc_hit_rate(gamelog, query, line)
     print(f"{numofgm} of {total} at or over {line} → Hit rate is {rate:.1f}%")
 
 def lines_table(gamelog, query, line): 
@@ -35,7 +39,20 @@ def lines_table(gamelog, query, line):
     for l in [line - 2, line - 1, line, line + 1, line + 2]:
         rate = (gamelog[query] >= l).mean() * 100
         rows.append({'LINE': l, 'HIT %': round(rate, 1)})
-    return(pd.DataFrame(rows))
+    return pd.DataFrame(rows)
+def averages_table(gamelog, query):
+    rows = []
+    mynumbers = [5, 10, 15, 20]
+    for num in mynumbers:
+        subset = gamelog.head(num)
+        avgstats = subset[query].mean()
+        accgames = len(subset)
+        rows.append({'GAMES': accgames, 'AVG': round(avgstats, 1)})
+    return pd.DataFrame(rows)
+def get_roster(team_id, season):
+    roster_result = CommonTeamRoster(team_id=team_id, season=season, timeout=60)
+    roster = roster_result.common_team_roster.get_data_frame()
+    return roster
 
 if __name__ == "__main__":
     season = '2026-27'
@@ -57,8 +74,7 @@ if __name__ == "__main__":
 
     team_id = questionary.select("Which team?", choices=teams).ask()
 
-    roster_result = CommonTeamRoster(team_id = team_id, season = season, timeout=60)
-    roster = roster_result.common_team_roster.get_data_frame()
+    roster = get_roster(team_id, season)
     players = []
     for index, row in roster.iterrows():
         players.append(questionary.Choice(title=row['PLAYER'], value=row['PLAYER_ID']))

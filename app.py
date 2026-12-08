@@ -159,9 +159,12 @@ GOOD_BG = "background-color: rgba(16, 185, 129, 0.18)"
 BAD_BG = "background-color: rgba(239, 68, 68, 0.15)"
 MISS_COLOR_SOFT = "#475569" if is_dark else "#CBD5E1"  # neutral bars in the line ladder
 # Turn off the white outline ECharts draws around text by default
-TEXT_COLOR = "#E8EDF5" if is_dark else "#0B1220"  # same as the theme text color
-# Chart text: theme-colored (readable in dark mode) and no white outline
-NO_OUTLINE = {"color": TEXT_COLOR, "textBorderWidth": 0, "textBorderColor": "transparent", "textShadowBlur": 0}
+# Slate gray that is readable on both the light and the dark background.
+# (st.context.theme can report the wrong mode on first load, so text colors don't depend on it.)
+MUTED_TEXT = "#64748B"
+# Chart text with no white outline. No "color" here, so Streamlit's chart theme
+# picks light or dark text for the axis labels and legend.
+NO_OUTLINE = {"textBorderWidth": 0, "textBorderColor": "transparent", "textShadowBlur": 0}
 
 
 def color_plus_minus(value):
@@ -243,7 +246,7 @@ with st.container(border=True):
                 {"type": "inside"},
                 {"type": "slider", "height": 18, "bottom": 4, "showDetail": True,
                  "borderColor": "transparent",
-                 "textStyle": {"fontSize": 12, "fontWeight": 600, **NO_OUTLINE}},
+                 "textStyle": {"fontSize": 12, "fontWeight": 600, "color": MUTED_TEXT, **NO_OUTLINE}},
             ],
             "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
             "dataset": {"source": chart_df},
@@ -273,6 +276,7 @@ with st.container(border=True):
                             "formatter": "{b}",
                             "fontSize": 12,
                             "fontWeight": 600,
+                            "color": "inherit",  # same color as its line
                             **NO_OUTLINE,
                         },
                         "data": [
@@ -281,7 +285,7 @@ with st.container(border=True):
                              "lineStyle": {"color": LINE_COLOR, "type": "dashed", "width": 2}},
                             {"yAxis": round(season_avg, 1), "name": f"Season avg {season_avg:.1f}",
                              "label": {"position": "insideStartTop"},
-                             "lineStyle": {"type": "dotted", "width": 2}},
+                             "lineStyle": {"color": MUTED_TEXT, "type": "dotted", "width": 2}},
                         ],
                     },
                 },
@@ -358,6 +362,7 @@ with ladder_col:
                             "formatter": "{c}%",
                             "fontSize": 13,
                             "fontWeight": 600,
+                            "color": MUTED_TEXT,
                             **NO_OUTLINE,
                         },
                     }

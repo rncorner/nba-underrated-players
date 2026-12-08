@@ -143,9 +143,15 @@ season_avg = gamelog[selected_stat].mean()
 last5_avg = gamelog.head(5)[selected_stat].mean()
 recent_values = gamelog.head(10)[selected_stat].iloc[::-1].tolist()
 
+# Rolling 5-game hit rate, oldest to newest (gamelog itself is newest first)
+hits_oldest_first = (gamelog["OVER"] == "Over").iloc[::-1]
+rolling_hit_rate = (hits_oldest_first.rolling(5, min_periods=1).mean() * 100).round(1).tolist()
+
 with st.grid(4):
     st.metric("Hit rate", f"{hit_percentage:.1f}%", border=True, height="stretch",
-              help=f"Share of games with {selected_stat} at or over {line}")
+              chart_data=rolling_hit_rate, chart_type="line",
+              help=(f"Share of games with {selected_stat} at or over {line}. "
+                    "The sparkline is the hit rate over each rolling 5-game window, oldest to newest."))
     st.metric("Games at or over line", f"{num_hits} / {total_games}", border=True, height="stretch")
     st.metric("Season average", f"{season_avg:.1f}", border=True, height="stretch")
     st.metric("Last 5 average", f"{last5_avg:.1f}", delta=round(last5_avg - season_avg, 1),

@@ -159,7 +159,9 @@ GOOD_BG = "background-color: rgba(16, 185, 129, 0.18)"
 BAD_BG = "background-color: rgba(239, 68, 68, 0.15)"
 MISS_COLOR_SOFT = "#475569" if is_dark else "#CBD5E1"  # neutral bars in the line ladder
 # Turn off the white outline ECharts draws around text by default
-NO_OUTLINE = {"textBorderWidth": 0, "textBorderColor": "transparent", "textShadowBlur": 0}
+TEXT_COLOR = "#E8EDF5" if is_dark else "#0B1220"  # same as the theme text color
+# Chart text: theme-colored (readable in dark mode) and no white outline
+NO_OUTLINE = {"color": TEXT_COLOR, "textBorderWidth": 0, "textBorderColor": "transparent", "textShadowBlur": 0}
 
 
 def color_plus_minus(value):
@@ -234,7 +236,7 @@ with st.container(border=True):
                 "top": 0,
                 "icon": "roundRect",
                 "itemGap": 24,
-                "textStyle": {"fontSize": 13},
+                "textStyle": {"fontSize": 13, **NO_OUTLINE},
             },
             "grid": {"top": 48, "left": 48, "right": 24, "bottom": 72},
             "dataZoom": [
@@ -253,7 +255,7 @@ with st.container(border=True):
             "yAxis": {
                 "type": "value",
                 "name": selected_stat,
-                "nameTextStyle": {"fontSize": 13, "fontWeight": 600, "align": "right"},
+                "nameTextStyle": {"fontSize": 13, "fontWeight": 600, "align": "right", **NO_OUTLINE},
                 "axisLabel": {"fontSize": 12, **NO_OUTLINE},
                 "splitLine": {"lineStyle": {"type": "dashed", "opacity": 0.5}},
             },

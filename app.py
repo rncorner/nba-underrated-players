@@ -22,14 +22,31 @@ def headshot_url(player_id):
     return f"https://cdn.nba.com/headshots/nba/latest/1040x760/{player_id}.png"
 
 
-st.title("NBA prop research", icon=":material/sports_basketball:")
-st.caption("Shows how a player has done this season. Past results only: not a prediction and not betting advice.")
+DISCLAIMER = "Past results only: not a prediction and not betting advice."
+
+
+# ---- Cached data loading (wrappers, so today.py stays unchanged) ----
+@st.cache_data(ttl=60, show_spinner=False)
+def load_tonights_games():
+    return scoreboard.ScoreBoard().games.get_dict()
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def load_roster(team_id, season):
+    return today.get_roster(team_id, season)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def load_game_log(player_id, season):
+    return today.get_game(player_id, season)
+
 
 # ---- Tonight's games ----
-board = scoreboard.ScoreBoard()
-games = board.games.get_dict()
+games = load_tonights_games()
 
 if not games:
+    st.title("NBA prop research", icon=":material/sports_basketball:")
+    st.caption(DISCLAIMER)
     st.info("No NBA games on the schedule today. Check back on a game day.", icon=":material/event_busy:")
     st.stop()
 
@@ -38,11 +55,10 @@ for game in games:
     label = f"{game['awayTeam']['teamTricode']} @ {game['homeTeam']['teamTricode']}"
     game_options[label] = game
 
-# ---- Pickers ----
-with st.container(border=True):
-    game_col, team_col = st.columns([2, 1], vertical_alignment="bottom")
-    with game_col:
-        selected_game = st.selectbox("Game", list(game_options))
+# ---- Controls (sidebar) ----
+with st.sidebar:
+    st.header("Analyze", icon=":material/sports_basketball:")
+    selected_game = st.selectbox("Game", list(game_options))
     picked_game = game_options[selected_game]
     away_team = picked_game["awayTeam"]
     home_team = picked_game["homeTeam"]
@@ -51,34 +67,31 @@ with st.container(border=True):
         away_team["teamName"]: away_team["teamId"],
         home_team["teamName"]: home_team["teamId"],
     }
-    with team_col:
-        selected_team = st.segmented_control(
-            "Team",
-            list(team_options),
-            default=away_team["teamName"],
-            required=True,
-            width="stretch",
-        )
+    selected_team = st.segmented_control(
+        "Team",
+        list(team_options),
+        default=away_team["teamName"],
+        required=True,
+        width="stretch",
+    )
     team_id = team_options[selected_team]
 
     with st.spinner("Loading roster..."):
-        roster = today.get_roster(team_id, SEASON)
+        roster = load_roster(team_id, SEASON)
     player_options = {}
     for index, row in roster.iterrows():
         player_options[row["PLAYER"]] = row["PLAYER_ID"]
+    selected_player = st.selectbox("Player", list(player_options))
 
-    player_col, stat_col, line_col = st.columns([2, 1, 1], vertical_alignment="bottom")
-    with player_col:
-        selected_player = st.selectbox("Player", list(player_options))
-    with stat_col:
-        selected_stat = st.selectbox("Stat", STATS)
-    with line_col:
-        line = st.number_input("Line", min_value=0.0, value=20.5, step=0.5, format="%.1f")
+    st.divider()
+    selected_stat = st.selectbox("Stat", STATS)
+    line = st.number_input("Line", min_value=0.0, value=20.5, step=0.5, format="%.1f")
+    st.caption(DISCLAIMER)
 
 player_id = player_options[selected_player]
 
 with st.spinner("Loading game log..."):
-    gamelog = today.get_game(player_id, SEASON)
+    gamelog = load_game_log(player_id, SEASON)
 
 # ---- Matchup and player card ----
 with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
@@ -89,7 +102,7 @@ with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
             st.image(logo_url(away_team["teamId"]), width=36, alt=f"{away_team['teamName']} logo")
             st.markdown(f"**{away_team['teamTricode']}** @ **{home_team['teamTricode']}**")
             st.image(logo_url(home_team["teamId"]), width=36, alt=f"{home_team['teamName']} logo")
-        st.caption(f"{SEASON} season · {len(gamelog)} games played")
+        st.caption(f"{SEASON} season · {len(gamelog)} games played · {DISCLAIMER}")
 
 if gamelog.empty:
     st.warning("No games played yet this season for this player.", icon=":material/info:")

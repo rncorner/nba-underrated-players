@@ -113,7 +113,7 @@ if gamelog.empty:
 # Table cell backgrounds are translucent and read correctly on either theme.
 is_dark = st.context.theme.type == "dark"
 HIT_COLOR = "#34D399" if is_dark else "#059669"
-MISS_COLOR = "#64748B" if is_dark else "#94A3B8"
+MISS_COLOR = "#F87171" if is_dark else "#DC2626"  # red, to match the form strip dots
 LINE_COLOR = "#FB923C" if is_dark else "#C2410C"
 GOOD_BG = "background-color: rgba(16, 185, 129, 0.18)"
 BAD_BG = "background-color: rgba(239, 68, 68, 0.15)"
@@ -167,9 +167,27 @@ with trend_tab:
     recent["Under line"] = recent[selected_stat].where(recent[selected_stat] < line)
     chart_df = recent[["GAME", "At or over line", "Under line"]]
 
+    dots = []
+    for value in recent[selected_stat]:
+        if value >= line:
+            dots.append(":green_circle:")
+        else:
+            dots.append(":red_circle:")
+    st.markdown(" ".join(dots))
+    st.caption(
+        f"Form, oldest to newest: green = at or over {line}, red = under. "
+        f"{(recent[selected_stat] >= line).sum()} of {len(recent)} at or over."
+    )
+
     st.echarts_chart(
         {
+            "animationDuration": 300,
             "legend": {"top": 0},
+            "grid": {"bottom": 60},
+            "dataZoom": [
+                {"type": "inside"},
+                {"type": "slider", "height": 20, "bottom": 0},
+            ],
             "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
             "dataset": {"source": chart_df},
             "xAxis": {"type": "category", "axisTick": {"show": False}},
@@ -201,10 +219,10 @@ with trend_tab:
                 },
             ],
         },
-        height=380,
-        alt=f"{selected_player}'s {selected_stat} in each of the last 20 games, split into games at or over the {line} line and games under it",
+        height=420,
+        alt=f"{selected_player}'s {selected_stat} in each of the last 20 games, split into games at or over the {line} line and games under it, with a zoom slider to focus on a range of games",
     )
-    st.caption("Oldest game on the left. Dashed line: your line. Dotted line: season average.")
+    st.caption("Oldest game on the left. Dashed line: your line. Dotted line: season average. Drag the slider or scroll on the chart to zoom.")
 
 with averages_tab:
     averages = today.averages_table(gamelog, selected_stat)

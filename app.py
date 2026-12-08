@@ -158,7 +158,8 @@ LINE_COLOR = "#FB923C" if is_dark else "#C2410C"
 GOOD_BG = "background-color: rgba(16, 185, 129, 0.18)"
 BAD_BG = "background-color: rgba(239, 68, 68, 0.15)"
 MISS_COLOR_SOFT = "#475569" if is_dark else "#CBD5E1"  # neutral bars in the line ladder
-LABEL_BG = "#141C2F" if is_dark else "#FFFFFF"  # chip behind chart reference-line labels
+# Turn off the white outline ECharts draws around text by default
+NO_OUTLINE = {"textBorderWidth": 0, "textBorderColor": "transparent", "textShadowBlur": 0}
 
 
 def color_plus_minus(value):
@@ -228,6 +229,7 @@ with st.container(border=True):
     st.echarts_chart(
         {
             "animationDuration": 300,
+            "textStyle": NO_OUTLINE,
             "legend": {
                 "top": 0,
                 "icon": "roundRect",
@@ -237,20 +239,22 @@ with st.container(border=True):
             "grid": {"top": 48, "left": 48, "right": 24, "bottom": 72},
             "dataZoom": [
                 {"type": "inside"},
-                {"type": "slider", "height": 20, "bottom": 0},
+                {"type": "slider", "height": 18, "bottom": 4, "showDetail": True,
+                 "borderColor": "transparent",
+                 "textStyle": {"fontSize": 12, "fontWeight": 600, **NO_OUTLINE}},
             ],
             "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
             "dataset": {"source": chart_df},
             "xAxis": {
                 "type": "category",
                 "axisTick": {"show": False},
-                "axisLabel": {"fontSize": 12, "lineHeight": 16, "margin": 12, "hideOverlap": True},
+                "axisLabel": {"fontSize": 13, "lineHeight": 18, "margin": 14, "hideOverlap": True, **NO_OUTLINE},
             },
             "yAxis": {
                 "type": "value",
                 "name": selected_stat,
                 "nameTextStyle": {"fontSize": 13, "fontWeight": 600, "align": "right"},
-                "axisLabel": {"fontSize": 12},
+                "axisLabel": {"fontSize": 12, **NO_OUTLINE},
                 "splitLine": {"lineStyle": {"type": "dashed", "opacity": 0.5}},
             },
             "series": [
@@ -267,9 +271,7 @@ with st.container(border=True):
                             "formatter": "{b}",
                             "fontSize": 12,
                             "fontWeight": 600,
-                            "padding": [3, 8],
-                            "borderRadius": 6,
-                            "backgroundColor": LABEL_BG,
+                            **NO_OUTLINE,
                         },
                         "data": [
                             {"yAxis": line, "name": f"Line {line}",
@@ -326,19 +328,20 @@ with ladder_col:
         st.echarts_chart(
             {
                 "animationDuration": 300,
+                "textStyle": NO_OUTLINE,
                 "grid": {"top": 8, "left": 84, "right": 56, "bottom": 28},
                 "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
                 "xAxis": {
                     "type": "value",
                     "max": 100,
-                    "axisLabel": {"formatter": "{value}%", "fontSize": 12},
+                    "axisLabel": {"formatter": "{value}%", "fontSize": 12, **NO_OUTLINE},
                     "splitLine": {"lineStyle": {"type": "dashed", "opacity": 0.5}},
                 },
                 "yAxis": {
                     "type": "category",
                     "inverse": True,
                     "axisTick": {"show": False},
-                    "axisLabel": {"fontSize": 13, "fontWeight": 600},
+                    "axisLabel": {"fontSize": 13, "fontWeight": 600, **NO_OUTLINE},
                     "data": [f"Line {value:.1f}" for value in ladder["LINE"]],
                 },
                 "series": [
@@ -353,6 +356,7 @@ with ladder_col:
                             "formatter": "{c}%",
                             "fontSize": 13,
                             "fontWeight": 600,
+                            **NO_OUTLINE,
                         },
                     }
                 ],

@@ -1,7 +1,6 @@
 import pandas as pd
 import streamlit as st
 import sqlite3
-from nba_api.live.nba.endpoints import scoreboard
 
 import today
 
@@ -26,22 +25,51 @@ def headshot_url(player_id):
 DISCLAIMER = "Past results only: not a prediction and not betting advice."
 
 
-# ---- Cached data loading (wrappers, so today.py stays unchanged) ----
-@st.cache_data(ttl=60, show_spinner=False)
+# ---- Data loading: read the database that pipeline.py builds ----
+# The app never calls the NBA API itself (stats.nba.com blocks cloud servers).
+DB_PATH = "data/nba.db"
+
+
+@st.cache_data(ttl=600, show_spinner=False)
 def load_tonights_games():
-    return scoreboard.ScoreBoard().games.get_dict()
+    conn = sqlite3.connect(DB_PATH)
+    table = pd.read_sql("SELECT * FROM games", conn)
+    conn.close()
+    # Rebuild the same nested shape the live scoreboard used, so the rest of the app is unchanged
+    games = []
+    for index, row in table.iterrows():
+        games.append({
+            "awayTeam": {"teamTricode": row["AWAY"], "teamId": int(row["AWAY_ID"]), "teamName": row["AWAY_NAME"]},
+            "homeTeam": {"teamTricode": row["HOME"], "teamId": int(row["HOME_ID"]), "teamName": row["HOME_NAME"]},
+        })
+    return games
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def load_updated_at():
+    conn = sqlite3.connect(DB_PATH)
+    updated = pd.read_sql("SELECT UPDATED_AT FROM meta", conn)["UPDATED_AT"].iloc[0]
+    conn.close()
+    return updated
 
 
 @st.cache_data(ttl=600, show_spinner=False)
 def load_roster(team_id, season):
-    conn = sqlite3.connect("data/nba.db")
+    conn = sqlite3.connect(DB_PATH)
     roster = pd.read_sql("SELECT * FROM rosters WHERE TeamID = ?", conn, params=(team_id,))
     conn.close()
     return roster
 
+
 @st.cache_data(ttl=600, show_spinner=False)
 def load_game_log(player_id, season):
-    return today.get_game(player_id, season)
+    conn = sqlite3.connect(DB_PATH)
+    # ORDER BY rowid keeps the saved order: newest game first, like the NBA API
+    gamelog = pd.read_sql(
+        "SELECT * FROM gamelogs WHERE PLAYER_ID = ? ORDER BY rowid", conn, params=(int(player_id),)
+    )
+    conn.close()
+    return gamelog
 
 
 # ---- Tonight's games ----
@@ -92,6 +120,7 @@ with st.sidebar:
     selected_stat = st.selectbox("Stat", STATS)
     line = st.number_input("Line", min_value=0.0, value=20.5, step=0.5, format="%.1f")
     st.caption(DISCLAIMER)
+    st.caption(f"Data updated {load_updated_at()}")
 
 player_id = player_options[selected_player]
 

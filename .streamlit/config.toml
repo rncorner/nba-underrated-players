@@ -2,6 +2,11 @@
 # Light + dark (the ⋮ menu toggle stays available). Orange accent, sporty condensed headings.
 
 [theme]
+# Shared fallbacks; [theme.light] / [theme.dark] below set the per-mode values.
+primaryColor = "#C2410C"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F7"
+textColor = "#0B1220"
 showWidgetBorder = true
 showSidebarBorder = true
 baseRadius = "10px"

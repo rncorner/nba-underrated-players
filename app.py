@@ -109,6 +109,8 @@ if gamelog.empty:
     st.stop()
 
 # ---- Shared prep for the chart and tables ----
+# ECharts bar/line colors are set per series, so they need a light/dark choice here.
+# Table cell backgrounds are translucent and read correctly on either theme.
 is_dark = st.context.theme.type == "dark"
 HIT_COLOR = "#34D399" if is_dark else "#059669"
 MISS_COLOR = "#64748B" if is_dark else "#94A3B8"

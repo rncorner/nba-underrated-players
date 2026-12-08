@@ -95,54 +95,126 @@ if gamelog.empty:
     st.warning("No games played yet this season for this player.", icon=":material/info:")
     st.stop()
 
+# ---- Shared prep for the chart and tables ----
+is_dark = st.context.theme.type == "dark"
+HIT_COLOR = "#34D399" if is_dark else "#059669"
+MISS_COLOR = "#64748B" if is_dark else "#94A3B8"
+LINE_COLOR = "#FB923C" if is_dark else "#C2410C"
+GOOD_BG = "background-color: rgba(16, 185, 129, 0.18)"
+BAD_BG = "background-color: rgba(239, 68, 68, 0.15)"
+PICKED_BG = "background-color: rgba(234, 88, 12, 0.18)"
+
+
+def color_plus_minus(value):
+    if value >= 0:
+        return GOOD_BG
+    return BAD_BG
+
+
+def color_result(value):
+    if value == "Over":
+        return GOOD_BG
+    return BAD_BG
+
+
+gamelog = gamelog.copy()
+gamelog["DATE"] = pd.to_datetime(gamelog["GAME_DATE"], format="%b %d, %Y")
+gamelog["VS_LINE"] = gamelog[selected_stat] - line
+gamelog["OVER"] = gamelog["VS_LINE"].apply(lambda diff: "Over" if diff >= 0 else "Under")
+
 # ---- Key numbers ----
 num_hits, total_games, hit_percentage = today.calc_hit_rate(gamelog, selected_stat, line)
 season_avg = gamelog[selected_stat].mean()
 last5_avg = gamelog.head(5)[selected_stat].mean()
+recent_values = gamelog.head(10)[selected_stat].iloc[::-1].tolist()
 
 with st.grid(4):
-    st.metric("Hit rate", f"{hit_percentage:.1f}%", border=True,
+    st.metric("Hit rate", f"{hit_percentage:.1f}%", border=True, height="stretch",
               help=f"Share of games with {selected_stat} at or over {line}")
-    st.metric("Games at or over line", f"{num_hits} / {total_games}", border=True)
-    st.metric("Season average", f"{season_avg:.1f}", border=True)
-    st.metric("Last 5 average", f"{last5_avg:.1f}", border=True)
+    st.metric("Games at or over line", f"{num_hits} / {total_games}", border=True, height="stretch")
+    st.metric("Season average", f"{season_avg:.1f}", border=True, height="stretch")
+    st.metric("Last 5 average", f"{last5_avg:.1f}", delta=round(last5_avg - season_avg, 1),
+              delta_description="vs season", border=True, height="stretch",
+              chart_data=recent_values, chart_type="bar")
 
 # ---- Details ----
 trend_tab, averages_tab, lines_tab, log_tab = st.tabs([
-    ":material/show_chart: Trend",
+    ":material/bar_chart: Last 20 games",
     ":material/functions: Averages",
     ":material/tune: Line comparison",
     ":material/table_rows: Game log",
 ])
 
 with trend_tab:
-    chart_data = gamelog.head(20).iloc[::-1].copy()
-    chart_data["GAME_DATE"] = pd.to_datetime(chart_data["GAME_DATE"], format="%b %d, %Y")
-    chart_data["Line"] = line
-    st.line_chart(
-        chart_data,
-        x="GAME_DATE",
-        y=[selected_stat, "Line"],
-        x_label="Game date",
-        y_label=selected_stat,
-        alt=f"{selected_player}'s {selected_stat} in the last 20 games compared with the {line} line",
+    recent = gamelog.head(20).iloc[::-1].copy()
+    recent["GAME"] = recent["DATE"].dt.strftime("%b %d") + "\n" + recent["MATCHUP"].str[4:]
+    recent["At or over line"] = recent[selected_stat].where(recent[selected_stat] >= line)
+    recent["Under line"] = recent[selected_stat].where(recent[selected_stat] < line)
+    chart_df = recent[["GAME", "At or over line", "Under line"]]
+
+    st.echarts_chart(
+        {
+            "legend": {"top": 0},
+            "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
+            "dataset": {"source": chart_df},
+            "xAxis": {"type": "category", "axisTick": {"show": False}},
+            "yAxis": {"type": "value", "name": selected_stat},
+            "series": [
+                {
+                    "type": "bar",
+                    "name": "At or over line",
+                    "stack": "games",
+                    "encode": {"x": "GAME", "y": "At or over line"},
+                    "itemStyle": {"color": HIT_COLOR},
+                    "markLine": {
+                        "symbol": "none",
+                        "label": {"formatter": "{b}", "position": "insideEndTop"},
+                        "data": [
+                            {"yAxis": line, "name": f"Line {line}",
+                             "lineStyle": {"color": LINE_COLOR, "type": "dashed", "width": 2}},
+                            {"yAxis": round(season_avg, 1), "name": f"Season avg {season_avg:.1f}",
+                             "lineStyle": {"type": "dotted"}},
+                        ],
+                    },
+                },
+                {
+                    "type": "bar",
+                    "name": "Under line",
+                    "stack": "games",
+                    "encode": {"x": "GAME", "y": "Under line"},
+                    "itemStyle": {"color": MISS_COLOR},
+                },
+            ],
+        },
+        height=380,
+        alt=f"{selected_player}'s {selected_stat} in each of the last 20 games, split into games at or over the {line} line and games under it",
     )
-    st.caption("Last 20 games, oldest on the left. The flat line is the line you entered.")
+    st.caption("Oldest game on the left. Dashed line: your line. Dotted line: season average.")
 
 with averages_tab:
+    averages = today.averages_table(gamelog, selected_stat)
+    averages["VS_LINE"] = averages["AVG"] - line
     st.dataframe(
-        today.averages_table(gamelog, selected_stat),
+        averages.style.map(color_plus_minus, subset=["VS_LINE"]),
         hide_index=True,
         column_config={
-            "GAMES": st.column_config.NumberColumn("Last N games"),
+            "GAMES": st.column_config.NumberColumn("Last N games", format="%d games"),
             "AVG": st.column_config.NumberColumn(f"Average {selected_stat}", format="%.1f"),
+            "VS_LINE": st.column_config.NumberColumn("Vs. line", format="%+.1f"),
         },
-        alt=f"{selected_player}'s average {selected_stat} over the last 5, 10, 15, and 20 games",
+        alt=f"{selected_player}'s average {selected_stat} over the last 5, 10, 15, and 20 games compared with the line",
     )
 
 with lines_tab:
+    lines = today.lines_table(gamelog, selected_stat, line)
+
+    def highlight_picked(row):
+        if row["LINE"] == line:
+            return [PICKED_BG] * len(row)
+        return [""] * len(row)
+
     st.dataframe(
-        today.lines_table(gamelog, selected_stat, line),
+        lines.style.apply(highlight_picked, axis=1),
         hide_index=True,
         column_config={
             "LINE": st.column_config.NumberColumn("Line", format="%.1f"),
@@ -150,18 +222,23 @@ with lines_tab:
                 "Hit rate", min_value=0, max_value=100, format="%.1f%%"
             ),
         },
-        alt=f"How {selected_player}'s {selected_stat} hit rate changes as the line moves",
+        alt=f"How {selected_player}'s {selected_stat} hit rate changes as the line moves; your line is highlighted",
     )
+    st.caption("Your line is highlighted.")
 
 with log_tab:
+    log = gamelog[["DATE", "MATCHUP", "WL", "MIN", selected_stat, "VS_LINE", "OVER"]]
     st.dataframe(
-        gamelog[["GAME_DATE", "MATCHUP", "WL", "MIN", selected_stat]],
+        log.style.map(color_result, subset=["OVER"]).map(color_plus_minus, subset=["VS_LINE"]),
         hide_index=True,
         column_config={
-            "GAME_DATE": "Date",
+            "DATE": st.column_config.DateColumn("Date", format="MMM D", pinned=True),
             "MATCHUP": "Matchup",
-            "WL": "Result",
-            "MIN": "Minutes",
+            "WL": "W/L",
+            "MIN": st.column_config.NumberColumn("Minutes", format="%d"),
+            selected_stat: st.column_config.NumberColumn(selected_stat, format="%d"),
+            "VS_LINE": st.column_config.NumberColumn("Vs. line", format="%+.1f"),
+            "OVER": "Result",
         },
-        alt=f"{selected_player}'s game-by-game {selected_stat} this season",
+        alt=f"{selected_player}'s game-by-game {selected_stat} this season, with each game marked over or under the line",
     )

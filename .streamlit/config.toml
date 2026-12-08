@@ -1,73 +1,54 @@
-# NBA prop research theme (based on dense-dashboard, retinted orange)
-# Compact padding for KPI layouts; settings appearance toggle stays available
+# NBA prop research theme
+# Light + dark (the ⋮ menu toggle stays available). Orange accent, sporty condensed headings.
 
 [theme]
 showWidgetBorder = true
 showSidebarBorder = true
-baseRadius = "6px"
-buttonRadius = "6px"
+baseRadius = "10px"
+buttonRadius = "10px"
 font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+headingFont = "'Barlow Condensed':https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap"
 codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-baseFontSize = 14
+baseFontSize = 15
 baseFontWeight = 400
-codeFontSize = "13px"
-headingFontSizes = ["28px", "22px", "18px", "16px", "14px", "12px"]
-headingFontWeights = [700, 600, 600, 600, 500, 500]
+headingFontSizes = ["40px", "30px", "22px", "18px", "15px", "13px"]
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+metricValueFontSize = "2.1rem"
+metricValueFontWeight = 700
 linkUnderline = false
-paddingTop = "0.5rem"
+paddingTop = "1rem"
 paddingBottom = "3rem"
 
 [theme.light]
 primaryColor = "#C2410C"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5F9"
-codeBackgroundColor = "#F1F5F9"
-textColor = "#0F172A"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F7"
+codeBackgroundColor = "#EEF2F7"
+textColor = "#0B1220"
 linkColor = "#C2410C"
-borderColor = "#CBD5E1"
+borderColor = "#D5DCE6"
 codeTextColor = "#334155"
-greenColor = "#059669"
-redColor = "#DC2626"
-yellowColor = "#D97706"
-orangeColor = "#EA580C"
+greenColor = "#047857"
+redColor = "#B91C1C"
+yellowColor = "#B45309"
+orangeColor = "#C2410C"
 blueColor = "#1D4ED8"
-violetColor = "#7C3AED"
-grayColor = "#64748B"
-chartCategoricalColors = [
-    "#C2410C",
-    "#64748B",
-    "#7C3AED",
-    "#DC2626",
-    "#D97706",
-    "#0284C7",
-    "#64748B",
-    "#EA580C",
-]
-chartSequentialColors = [
-    "#F0F9FF",
-    "#E0F2FE",
-    "#BAE6FD",
-    "#7DD3FC",
-    "#38BDF8",
-    "#0EA5E9",
-    "#0284C7",
-    "#0369A1",
-    "#075985",
-    "#0C4A6E",
-]
-dataframeBorderColor = "#CBD5E1"
-dataframeHeaderBackgroundColor = "#E2E8F0"
-dataframeHeaderTextColor = "#0F172A"
+violetColor = "#6D28D9"
+grayColor = "#475569"
+chartCategoricalColors = ["#C2410C", "#475569", "#1D4ED8", "#047857", "#B91C1C", "#6D28D9", "#B45309", "#0E7490"]
+chartSequentialColors = ["#FFF7ED", "#FFEDD5", "#FED7AA", "#FDBA74", "#FB923C", "#F97316", "#EA580C", "#C2410C", "#9A3412", "#7C2D12"]
+dataframeBorderColor = "#D5DCE6"
+dataframeHeaderBackgroundColor = "#0F172A"
+dataframeHeaderTextColor = "#F8FAFC"
 
 [theme.dark]
 primaryColor = "#C2410C"
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
-codeBackgroundColor = "#1E293B"
-textColor = "#F1F5F9"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#141C2F"
+codeBackgroundColor = "#141C2F"
+textColor = "#E8EDF5"
 linkColor = "#FB923C"
-borderColor = "#334155"
+borderColor = "#26324A"
 codeTextColor = "#CBD5E1"
 greenColor = "#34D399"
 redColor = "#F87171"
@@ -76,29 +57,9 @@ orangeColor = "#FB923C"
 blueColor = "#60A5FA"
 violetColor = "#A78BFA"
 grayColor = "#94A3B8"
-chartCategoricalColors = [
-    "#FB923C",
-    "#94A3B8",
-    "#A78BFA",
-    "#F87171",
-    "#FBBF24",
-    "#38BDF8",
-    "#94A3B8",
-    "#FB923C",
-]
-chartSequentialColors = [
-    "#0C4A6E",
-    "#075985",
-    "#0369A1",
-    "#0284C7",
-    "#0EA5E9",
-    "#38BDF8",
-    "#7DD3FC",
-    "#BAE6FD",
-    "#E0F2FE",
-    "#F0F9FF",
-]
-dataframeBorderColor = "#334155"
+chartCategoricalColors = ["#FB923C", "#94A3B8", "#60A5FA", "#34D399", "#F87171", "#A78BFA", "#FBBF24", "#22D3EE"]
+chartSequentialColors = ["#7C2D12", "#9A3412", "#C2410C", "#EA580C", "#F97316", "#FB923C", "#FDBA74", "#FED7AA", "#FFEDD5", "#FFF7ED"]
+dataframeBorderColor = "#26324A"
 dataframeHeaderBackgroundColor = "#1E293B"
 dataframeHeaderTextColor = "#F8FAFC"
 
@@ -108,18 +69,18 @@ paddingBottom = "1.5rem"
 
 [theme.light.sidebar]
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5F9"
+secondaryBackgroundColor = "#EEF2F7"
 codeBackgroundColor = "#E2E8F0"
-textColor = "#0F172A"
-borderColor = "#CBD5E1"
+textColor = "#0B1220"
+borderColor = "#D5DCE6"
 primaryColor = "#C2410C"
 linkColor = "#C2410C"
 
 [theme.dark.sidebar]
-backgroundColor = "#020617"
-secondaryBackgroundColor = "#1E293B"
-codeBackgroundColor = "#1E293B"
-textColor = "#F1F5F9"
-borderColor = "#334155"
+backgroundColor = "#070C18"
+secondaryBackgroundColor = "#141C2F"
+codeBackgroundColor = "#141C2F"
+textColor = "#E8EDF5"
+borderColor = "#26324A"
 primaryColor = "#C2410C"
 linkColor = "#FB923C"

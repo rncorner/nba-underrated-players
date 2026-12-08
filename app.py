@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+import sqlite3
 from nba_api.live.nba.endpoints import scoreboard
 
 import today
@@ -33,8 +34,10 @@ def load_tonights_games():
 
 @st.cache_data(ttl=600, show_spinner=False)
 def load_roster(team_id, season):
-    return today.get_roster(team_id, season)
-
+    conn = sqlite3.connect("data/nba.db")
+    roster = pd.read_sql("SELECT * FROM rosters WHERE TeamID = ?", conn, params=(team_id,))
+    conn.close()
+    return roster
 
 @st.cache_data(ttl=600, show_spinner=False)
 def load_game_log(player_id, season):
